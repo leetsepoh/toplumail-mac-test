@@ -8,7 +8,7 @@ ObjC.import('Foundation');
 var app = Application.currentApplication();
 app.includeStandardAdditions = true;
 
-var BASLIK = 'TopluMail';
+var BASLIK = 'Ornek Firma - Otonom Mail';
 var RES = '';          // uygulamanin Resources klasoru
 var VERI = '';         // ~/Documents/TopluMail
 var CALISMA = '';      // ~/Documents/TopluMail/.calisma
@@ -83,8 +83,8 @@ function bildir(metin) { try { app.displayNotification(metin, { withTitle: BASLI
 function hataGoster(baslik, ham) {
   var ek = '';
   if (/-1743/.test(ham)) {
-    ek = "\n\nmacOS, TopluMail'in Outlook'u kontrol etmesine izin vermiyor.\n" +
-      "Sistem Ayarlar\u0131 > Gizlilik ve G\u00FCvenlik > Otomasyon > TopluMail alt\u0131nda\n'Microsoft Outlook' anahtar\u0131n\u0131 a\u00E7\u0131n ve tekrar deneyin.";
+    ek = "\n\nmacOS, uygulaman\u0131n Outlook'u kontrol etmesine izin vermiyor.\n" +
+      "Sistem Ayarlar\u0131 > Gizlilik ve G\u00FCvenlik > Otomasyon > " + BASLIK + " alt\u0131nda\n'Microsoft Outlook' anahtar\u0131n\u0131 a\u00E7\u0131n ve tekrar deneyin.";
   }
   mesaj(baslik + ek + '\n\nTeknik ayr\u0131nt\u0131:\n' + kisalt(ham, 400), ['Tamam'], 'Tamam', 'stop');
 }
@@ -109,14 +109,14 @@ function yeniOutlookMu() {
 var YENI_OUTLOOK_METNI =
   "Outlook \u015Fu an 'Yeni Outlook' modunda \u00E7al\u0131\u015F\u0131yor gibi g\u00F6r\u00FCn\u00FCyor.\n\n" +
   "Microsoft, Yeni Outlook for Mac'te otomasyon (AppleScript) deste\u011Fini iptal etti; " +
-  "\u015Firket hesab\u0131n\u0131z (IMAP/POP) Outlook eklentilerini de desteklemiyor. Bu y\u00FCzden TopluMail " +
+  "\u015Firket hesab\u0131n\u0131z (IMAP/POP) Outlook eklentilerini de desteklemiyor. Bu y\u00FCzden Otonom Mail " +
   "yaln\u0131zca 'Legacy Outlook' (eski Outlook) ile \u00E7al\u0131\u015Fabilir.\n\n" +
   "Nas\u0131l ge\u00E7ilir:\n" +
   "  \u2022 Outlook men\u00FC \u00E7ubu\u011Funda 'Outlook' ya da 'Yard\u0131m' men\u00FCs\u00FCn\u00FC a\u00E7\u0131n\n" +
   "  \u2022 'Legacy Outlook' / 'Eski Outlook'a D\u00F6n' se\u00E7ene\u011Fini se\u00E7in\n" +
   "  \u2022 Outlook yeniden a\u00E7\u0131l\u0131nca sa\u011F \u00FCstte 'Legacy Outlook' anahtar\u0131 g\u00F6r\u00FCn\u00FCr\n" +
   "  \u2022 Hesab\u0131n\u0131z Legacy Outlook'ta ekli de\u011Filse bir kez ekleyin\n\n" +
-  "Sonra TopluMail'i yeniden a\u00E7\u0131n.";
+  "Sonra uygulamay\u0131 yeniden a\u00E7\u0131n.";
 
 // Outlook acik mi, otomasyona izin veriyor mu?
 function outlookHazir() {
@@ -135,7 +135,7 @@ function outlookHazir() {
   if (p[0] === 'OK') return { surum: p[1], secim: parseInt(p[2], 10) };
   if (/-1743/.test(r)) { hataGoster("Outlook'a eri\u015Fim izni yok.", r); return null; }
   if (/-1712/.test(r) && !yeniOutlookMu()) {
-    mesaj("Outlook zaman\u0131nda cevap vermedi.\n\n\u2022 Ekranda 'TopluMail, Microsoft Outlook'u denetlemek istiyor' penceresi varsa '\u0130zin Ver' deyip tekrar deneyin.\n" +
+    mesaj("Outlook zaman\u0131nda cevap vermedi.\n\n\u2022 Ekranda '" + BASLIK + ", Microsoft Outlook'u denetlemek istiyor' penceresi varsa '\u0130zin Ver' deyip tekrar deneyin.\n" +
       "\u2022 Outlook bir pencere/soru g\u00F6steriyorsa (giri\u015F, g\u00FCncelleme) onu kapat\u0131n.\n\u2022 Outlook'un sa\u011F \u00FCst\u00FCnde 'Legacy Outlook' anahtar\u0131 a\u00E7\u0131k olmal\u0131.", ['Tamam'], 'Tamam', 'caution');
     return null;
   }
@@ -469,7 +469,7 @@ function taslakOlustur() {
     (yontemNotu ? '\n\n' + yontemNotu : '') +
     "\n\n\u015E\u0130MD\u0130 NE YAPACAKSINIZ:\n  1. Outlook > Taslaklar klas\u00F6r\u00FCn\u00FC a\u00E7\u0131n.\n     Taslaklar 'TopluMail' kategorisiyle i\u015Faretli.\n" +
     "  2. Birka\u00E7\u0131n\u0131 a\u00E7\u0131p kontrol edin (logo, g\u00F6rsel, link, isim).\n     Elle d\u00FCzeltme yapabilirsiniz; kaydetmeniz yeterli.\n" +
-    "  3. Haz\u0131rsan\u0131z TopluMail > 'Taslaklar\u0131 g\u00F6nder / sil'.";
+    "  3. Haz\u0131rsan\u0131z Otonom Mail > 'Taslaklar\u0131 g\u00F6nder / sil'.";
   if (hata > 0 && sonHata) son += '\n\nSon hata: ' + kisalt(sonHata, 300);
   var b2 = mesaj(son, ['Tamam', "Outlook'a ge\u00E7"], "Outlook'a ge\u00E7", hata > 0 ? 'caution' : 'note');
   if (b2 === "Outlook'a ge\u00E7") ol(['goster']);
@@ -512,7 +512,7 @@ function gonderMenu() {
   var h = hazirTaslaklar();
   if (h.hata) { hataGoster('Taslaklar okunamad\u0131.', h.hata); return; }
   if (h.hazir.length === 0) {
-    mesaj("TopluMail ile olu\u015Fturulmu\u015F taslak bulunamad\u0131.\n\n\u2192 \u00D6nce 'Taslak olu\u015Ftur' ile taslaklar\u0131 olu\u015Fturun.\n" +
+    mesaj("Otonom Mail ile olu\u015Fturulmu\u015F taslak bulunamad\u0131.\n\n\u2192 \u00D6nce 'Taslak olu\u015Ftur' ile taslaklar\u0131 olu\u015Fturun.\n" +
       '(Sizin kendi yazd\u0131\u011F\u0131n\u0131z taslaklara hi\u00E7bir zaman dokunulmaz.)');
     return;
   }
@@ -662,7 +662,7 @@ function ayarlarMenu() {
 // Kontrol raporu (Windows'taki Kontrol.bat): hicbir sey gondermez/olusturmaz
 function kontrolRaporu() {
   var r = [];
-  r.push('TOPLUMAIL KONTROL RAPORU   ' + TM.zaman());
+  r.push('PARS MAKINA - OTONOM MAIL  KONTROL RAPORU   ' + TM.zaman());
   r.push('S\u00FCr\u00FCm: ' + TM.SURUM);
   r.push('Veri klas\u00F6r\u00FC: ' + VERI);
   r.push('');
@@ -718,7 +718,7 @@ function kontrolRaporu() {
   }
   r.push('');
   r.push('---------- TASLAKLAR ----------');
-  r.push('Kay\u0131tl\u0131 TopluMail tasla\u011F\u0131: ' + kayitlariOku().length);
+  r.push('Kay\u0131tl\u0131 Otonom Mail tasla\u011F\u0131: ' + kayitlariOku().length);
   var dosya = VERI + '/kontrol_raporu.txt';
   yaz(dosya, '\uFEFF' + r.join('\n'));
   try { sh('/usr/bin/open -e ' + q(dosya)); } catch (e) { mesaj(r.join('\n')); }
@@ -736,7 +736,7 @@ function gelismisMenu() {
     else if (s === D) { if (!varMi(LOG)) yaz(LOG, '\uFEFF'); sh('/usr/bin/open -e ' + q(LOG)); }
     else if (s === E) sh('/usr/bin/open -e ' + q(RES + '/KULLANIM_KILAVUZU_MAC.txt'));
     else if (s === F) {
-      if (kayitlariOku().length > 0 && mesaj("Bekleyen TopluMail taslaklar\u0131 var. Ge\u00E7ici dosyalar yaln\u0131zca 'veri/dosya' y\u00F6nteminde " +
+      if (kayitlariOku().length > 0 && mesaj("Bekleyen Otonom Mail taslaklar\u0131 var. Ge\u00E7ici dosyalar yaln\u0131zca 'veri/dosya' y\u00F6nteminde " +
         'g\u00F6rseller i\u00E7in kullan\u0131l\u0131r. Yine de temizlensin mi?', ['Vazge\u00E7', 'Temizle'], 'Vazge\u00E7') !== 'Temizle') continue;
       try { sh('/bin/rm -rf ' + q(CALISMA) + ' ' + q(ev() + '/Downloads/.TopluMail_gecici')); dizin(CALISMA); } catch (e) { }
       mesaj('Temizlendi.');
@@ -754,11 +754,10 @@ function run(argv) {
   ayarlariYukle();
   if (ilk) {
     var listeler = listeDosyalari();
-    var b = mesaj("TopluMail'e ho\u015F geldiniz.\n\nListe klas\u00F6r\u00FCn\u00FCz:  Belgeler > TopluMail\n\n" +
-      (listeler.length ? 'Bulunan listeler: ' + listeler.join(', ') + '\n\n' :
-        "Windows'taki liste.xlsx, liste_kisisel.xlsx gibi Excel dosyalar\u0131n\u0131z\u0131 ve gonderim_log.txt dosyan\u0131z\u0131 bu klas\u00F6re kopyalay\u0131n " +
-        '(g\u00FCnl\u00FCk, m\u00FCkerrer g\u00F6nderim korumas\u0131n\u0131n devam etmesini sa\u011Flar).\n\n') +
-      "\u00D6nemli: Outlook 'Legacy Outlook' modunda a\u00E7\u0131k olmal\u0131.", ['Klas\u00F6r\u00FC a\u00E7', 'Devam'], 'Devam');
+    var b = mesaj("Liste klas\u00F6r\u00FCn\u00FCz:  Belgeler > TopluMail\n\n" +
+      (listeler.length ? 'Bulunan listeler: ' + listeler.join(', ') :
+        "Excel listelerinizi (liste.xlsx, liste_kisisel.xlsx...) ve gonderim_log.txt dosyan\u0131z\u0131 bu klas\u00F6re kopyalay\u0131n."),
+      ['Klas\u00F6r\u00FC a\u00E7', 'Devam'], 'Devam');
     if (b === 'Klas\u00F6r\u00FC a\u00E7') sh('/usr/bin/open ' + q(VERI));
   }
   while (true) {

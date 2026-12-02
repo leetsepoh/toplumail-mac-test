@@ -13,8 +13,8 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 75
     env:
-      RES: ${{ github.workspace }}/build/TopluMail_Mac/TopluMail.app/Contents/Resources
-      APP: ${{ github.workspace }}/build/TopluMail_Mac/TopluMail.app
+      RES: ${{ github.workspace }}/build/Otonom/Ornek Firma - Otonom Mail.app/Contents/Resources
+      APP: ${{ github.workspace }}/build/Otonom/Ornek Firma - Otonom Mail.app
       OUT: ${{ github.workspace }}/sonuc
     steps:
       - uses: actions/checkout@v4
@@ -47,8 +47,8 @@ jobs:
         run: |
           set -x
           plutil -lint "$APP/Contents/Info.plist" | tee "$OUT/03_paket.txt"
-          test -x "$APP/Contents/MacOS/TopluMail" && echo "baslatici calistirilabilir" | tee -a "$OUT/03_paket.txt"
-          file "$APP/Contents/MacOS/TopluMail" "$APP/Contents/Resources/AppIcon.icns" | tee -a "$OUT/03_paket.txt"
+          test -x "$APP/Contents/MacOS/OtonomMail" && echo "baslatici calistirilabilir" | tee -a "$OUT/03_paket.txt"
+          file "$APP/Contents/MacOS/OtonomMail" "$APP/Contents/Resources/AppIcon.icns" | tee -a "$OUT/03_paket.txt"
           LC_ALL=C grep -c '[^[:print:][:space:]]' "$RES/main.js" "$RES/core.js" "$RES/outlook.applescript" | tee -a "$OUT/03_paket.txt" || true
           spctl --assess --type execute -vv "$APP" 2>&1 | tee -a "$OUT/03_paket.txt" || echo "(imzasiz uygulama: ilk acilista 'Yine de Ac' gerekir - beklenen durum)" | tee -a "$OUT/03_paket.txt"
 
@@ -127,10 +127,10 @@ jobs:
           screencapture -x "$OUT/ekran_1_hosgeldiniz.png"
           pgrep -fl "main.js" | tee "$OUT/07_uygulama_sureci.txt"
           ls -la "$RUNNER_TEMP/TopluMailVeri2" | tee -a "$OUT/07_uygulama_sureci.txt"
-          pkill -f "TopluMail.app/Contents/Resources/main.js"; sleep 2
+          pkill -f "Otonom Mail.app/Contents/Resources/main.js"; sleep 2
           open --env TOPLUMAIL_VERI="$RUNNER_TEMP/TopluMailVeri2" "$APP"; sleep 10
           screencapture -x "$OUT/ekran_2_ana_menu.png"
-          pkill -f "TopluMail.app/Contents/Resources/main.js"; sleep 2
+          pkill -f "Otonom Mail.app/Contents/Resources/main.js"; sleep 2
           # GONDER onay penceresi: ayni uygulama paketi yapisiyla, uygulamanin kendi metniyle
           cp -R "$APP" /tmp/OnayDemo.app
           plutil -replace CFBundleIdentifier -string com.example.onaydemo /tmp/OnayDemo.app/Contents/Info.plist

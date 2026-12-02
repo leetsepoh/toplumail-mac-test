@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>tr</string>
 	<key>CFBundleDisplayName</key>
-	<string>TopluMail</string>
+	<string>Ornek Firma - Otonom Mail</string>
 	<key>CFBundleExecutable</key>
-	<string>TopluMail</string>
+	<string>OtonomMail</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.example.toplumail</string>
+	<string>com.example.otonommail</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>TopluMail</string>
+	<string>Otonom Mail</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,7 +29,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>11.0</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>TopluMail, Outlook'ta seçili şablon maili okuyup Taslaklar klasöründe kişiye özel taslaklar oluşturmak ve onayınızla göndermek için Microsoft Outlook'u kullanır.</string>
+	<string>Ornek Firma - Otonom Mail, Outlook'ta seçili şablon maili okuyup Taslaklar klasöründe kişiye özel taslaklar oluşturmak ve onayınızla göndermek için Microsoft Outlook'u kullanır.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
 	<string>Liste dosyaları ve gönderim günlüğü Belgeler &gt; TopluMail klasöründe tutulur.</string>
 	<key>NSDownloadsFolderUsageDescription</key>

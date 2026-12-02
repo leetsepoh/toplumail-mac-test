@@ -1,12 +1,14 @@
 ﻿#####################################################
 #                                                   #
-#   TOPLU MAIL (Mac) - KULLANIM KILAVUZU            #
+#   PARS MAKINA - OTONOM MAIL (Mac)                 #
+#   KULLANIM KILAVUZU                               #
 #   Outlook tasarımını bozmadan toplu gönderim      #
 #                                                   #
 #####################################################
 
 Windows'taki TopluMail ile AYNI mantık. Tek fark: BAT ve
-PowerShell yok; her şey tek bir uygulamada (TopluMail).
+PowerShell yok; her şey tek bir uygulamada
+(Ornek Firma - Otonom Mail).
 
 Uygulama hesap, parola ya da SMTP SORMAZ. Outlook'ta açık
 olan şirket hesabınızı kullanır.
@@ -16,24 +18,26 @@ olan şirket hesabınızı kullanır.
  BÖLÜM 1 - TEK SEFERLİK KURULUM
 =====================================================
 
-1) TopluMail_Mac.zip dosyasını Mac'e ZIP OLARAK taşıyın
+1) Pars_Makina_Otonom_Mail.zip dosyasını Mac'e ZIP OLARAK taşıyın
    (AirDrop, USB, e-posta, indirme). ZIP'i Windows'ta AÇMAYIN:
    Windows açarsa uygulamanın çalışma izni kaybolur.
-   Mac'te ZIP'e çift tıklayın. TopluMail.app'i "Programlar"
+   Mac'te ZIP'e çift tıklayın. "Ornek Firma - Otonom Mail" uygulamasını
+   "Programlar"
    (Applications) klasörüne sürükleyin.
 
-2) TopluMail'e çift tıklayın.
+2) Uygulamaya çift tıklayın.
    macOS "Apple doğrulayamadı" derse:
      > "Bitti"ye basın
      > Sistem Ayarları > Gizlilik ve Güvenlik
-     > aşağı kaydırın: "TopluMail engellendi"
+     > aşağı kaydırın: "Ornek Firma - Otonom Mail engellendi"
      > "Yine de Aç" > parolanızı girin > "Yine de Aç"
    Bu yalnızca İLK açılışta gerekir.
 
-3) İlk açılışta "TopluMail, Microsoft Outlook'u denetlemek
+3) İlk açılışta "Ornek Firma - Otonom Mail, Microsoft Outlook'u denetlemek
    istiyor" sorusu çıkar  ->  "İzin Ver" / "Tamam".
    (Yanlışlıkla reddettiyseniz: Sistem Ayarları > Gizlilik
-   ve Güvenlik > Otomasyon > TopluMail > Microsoft Outlook
+   ve Güvenlik > Otomasyon > Ornek Firma - Otonom Mail >
+   Microsoft Outlook
    anahtarını açın.)
 
 4) Liste klasörünüz otomatik oluşur:
@@ -56,12 +60,12 @@ yani Outlook'ta IMAP ya da POP hesabı olarak ekli.
     desteğini iptal etti. Outlook eklentileri de IMAP/POP
     hesaplarında çalışmıyor. Bu yüzden Yeni Outlook'ta
     Outlook içinden toplu taslak oluşturmanın yolu YOK.
-  * Legacy (eski) Outlook for Mac: tam destek var. TopluMail
+  * Legacy (eski) Outlook for Mac: tam destek var. Otonom Mail
     bununla çalışır.
 
 HANGİSİNDEYİM?
   Legacy Outlook'ta pencerenin sağ üstünde "Legacy Outlook"
-  anahtarı görünür. TopluMail de açılışta kendisi kontrol
+  anahtarı görünür. Uygulama da açılışta kendisi kontrol
   eder; Yeni Outlook'taysanız ne yapacağınızı ekrana yazar.
 
 LEGACY'YE GEÇMEK
@@ -84,7 +88,7 @@ kaldırırsa bu konu yeniden değerlendirilmelidir.
   1. Outlook'u açın, şablon maile BİR KEZ tıklayın.
      (Açmanız gerekmez; hangi klasörde olduğu önemli değil.)
 
-  2. TopluMail'i açın > "1 · Taslak oluştur"
+  2. Otonom Mail'i açın > "1 · Taslak oluştur"
 
   3. Excel listesini seçin   (liste.xlsx / liste_kisisel.xlsx / CSV)
 
@@ -99,7 +103,7 @@ kaldırırsa bu konu yeniden değerlendirilmelidir.
      İstediğiniz taslağı açıp elle düzeltebilirsiniz; kaydetmek
      yeterli. Gönderimde taslağın GÜNCEL hali gider.
 
-  6. TopluMail > "2 · Taslakları gönder / sil"
+  6. Otonom Mail > "2 · Taslakları gönder / sil"
      > partiyi seçin > GÖNDER
      > büyük harflerle  GONDER  yazın (Ö değil, O)
      GONDER yazmadan HİÇBİR mail gönderilmez.
@@ -112,6 +116,16 @@ kaldırırsa bu konu yeniden değerlendirilmelidir.
 =====================================================
  BÖLÜM 4 - LİSTE DÜZENİ  (Windows ile aynı)
 =====================================================
+
+LİSTELER NEREDE?
+  Uygulama listeleri  Belgeler > TopluMail  klasöründe arar.
+  "Taslak oluştur" dediğinizde bu klasördeki her .xlsx ve
+  .csv dosyası listede çıkar. Yeni bir liste eklemek için
+  dosyayı bu klasöre kopyalamanız yeterli.
+  (Kısayol: Gelişmiş > Liste klasörünü aç)
+  Başka bir yerdeki dosya için listedeki
+  "Başka bir dosya seç…" satırını kullanın.
+
 
 Her sayfada ilk satır başlıktır:
      Email (zorunlu)   Ad   Soyad   Sirket   (Unvan)
@@ -199,14 +213,14 @@ Gerçek listeye geçmeden önce:
 
   1. Belgeler > TopluMail içinde test.xlsx oluşturun:
         Email              Name          Company       Title
-        (KENDİ ADRESİNİZ)  Deneme Kişi   Örnek Firma   Test
+        (KENDİ ADRESİNİZ)  Deneme Kişi   Ornek Firma   Test
   2. Outlook'ta logolu, ekli, [Name] [Company] [Title]
      içeren şablon maile tıklayın.
-  3. TopluMail > Taslak oluştur > test.xlsx
+  3. Otonom Mail > Taslak oluştur > test.xlsx
   4. Outlook > Taslaklar: taslağı açın ve kontrol edin
      (logo, görseller, ek, isim, firma, unvan, linkler).
   5. Taslakta küçük bir elle değişiklik yapıp kaydedin.
-  6. TopluMail > Taslakları gönder > GONDER
+  6. Otonom Mail > Taslakları gönder > GONDER
   7. Kendi gelen kutunuzda mailin elle yaptığınız değişiklikle
      geldiğini, logonun ve ekin göründüğünü, "TopluMail"
      etiketinin GÖRÜNMEDİĞİNİ kontrol edin.
@@ -250,7 +264,7 @@ yöntemi > "veri" seçip testi tekrarlayın.
 
 "Outlook'a erişim izni yok" (-1743)
    -> Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon >
-      TopluMail > Microsoft Outlook anahtarını açın.
+      Ornek Firma - Otonom Mail > Microsoft Outlook anahtarını açın.
 
 "Bu sayfada hiç kişi yok"
    -> Excel'de ⌘S ile kaydedin.
