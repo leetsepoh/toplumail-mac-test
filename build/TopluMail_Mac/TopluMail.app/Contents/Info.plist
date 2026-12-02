@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>tr</string>
+	<key>CFBundleDisplayName</key>
+	<string>TopluMail</string>
+	<key>CFBundleExecutable</key>
+	<string>TopluMail</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.parsmakina.toplumail</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>TopluMail</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>TopluMail, Outlook'ta seçili şablon maili okuyup Taslaklar klasöründe kişiye özel taslaklar oluşturmak ve onayınızla göndermek için Microsoft Outlook'u kullanır.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Liste dosyaları ve gönderim günlüğü Belgeler &gt; TopluMail klasöründe tutulur.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Outlook'tan alınan ekler geçici olarak burada tutulabilir.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>

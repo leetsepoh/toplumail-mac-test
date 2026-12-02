@@ -1,0 +1,123 @@
+name: TopluMail macOS testi
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-26-intel
+    timeout-minutes: 75
+    env:
+      RES: ${{ github.workspace }}/build/TopluMail_Mac/TopluMail.app/Contents/Resources
+      APP: ${{ github.workspace }}/build/TopluMail_Mac/TopluMail.app
+      OUT: ${{ github.workspace }}/sonuc
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Makine bilgisi
+        run: |
+          mkdir -p "$OUT"
+          { sw_vers; uname -m; sysctl -n machdep.cpu.brand_string; } | tee "$OUT/00_makine.txt"
+
+      - name: 1) JavaScript dosyalari gercek JavaScriptCore ile derleniyor
+        run: |
+          for f in main.js core.js; do osacompile -l JavaScript -o "/tmp/$f.scpt" "$RES/$f" && echo "DERLENDI $f"; done | tee "$OUT/01_jxa_derleme.txt"
+          osacompile -l JavaScript -o /tmp/t.scpt ci/jxa_test.js && echo "DERLENDI jxa_test.js" | tee -a "$OUT/01_jxa_derleme.txt"
+
+      - name: 2) Uctan uca testler (gercek macOS kopru, dosya, Excel, gunluk)
+        run: |
+          osascript -l JavaScript ci/jxa_test.js "$RES" "$GITHUB_WORKSPACE/testdata/fixtures" 2>&1 | tee "$OUT/02_jxa_testleri.txt"
+          grep -q "TUM JXA TESTLERI GECTI" "$OUT/02_jxa_testleri.txt"
+
+      - name: 3) Uygulama paketi kontrolu
+        run: |
+          set -x
+          plutil -lint "$APP/Contents/Info.plist" | tee "$OUT/03_paket.txt"
+          test -x "$APP/Contents/MacOS/TopluMail" && echo "baslatici calistirilabilir" | tee -a "$OUT/03_paket.txt"
+          file "$APP/Contents/MacOS/TopluMail" "$APP/Contents/Resources/AppIcon.icns" | tee -a "$OUT/03_paket.txt"
+          LC_ALL=C grep -c '[^[:print:][:space:]]' "$RES/main.js" "$RES/core.js" "$RES/outlook.applescript" | tee -a "$OUT/03_paket.txt" || true
+          spctl --assess --type execute -vv "$APP" 2>&1 | tee -a "$OUT/03_paket.txt" || echo "(imzasiz uygulama: ilk acilista 'Yine de Ac' gerekir - beklenen durum)" | tee -a "$OUT/03_paket.txt"
+
+      - name: 4) Microsoft Outlook kuruluyor
+        run: |
+          curl -sSL --fail -o /tmp/outlook.pkg "https://go.microsoft.com/fwlink/?linkid=525137"
+          ls -la /tmp/outlook.pkg
+          sudo installer -pkg /tmp/outlook.pkg -target / | tail -3
+          defaults read "/Applications/Microsoft Outlook.app/Contents/Info" CFBundleShortVersionString | tee "$OUT/04_outlook_surum.txt"
+
+      - name: 5) AppleScript Outlook komut sozluguyle derleniyor
+        run: |
+          sdef "/Applications/Microsoft Outlook.app" > "$OUT/outlook.sdef"
+          {
+          echo "== Kullanilan Outlook terimleri sozlukte var mi? =="
+          for t in 'selected objects' 'outgoing message' 'incoming message' 'to recipient' 'email address' 'attachment' 'category' 'forward' 'opening window' 'source' 'content' 'send' 'folder' 'account'; do
+            if grep -q "name=\"$t\"" "$OUT/outlook.sdef"; then echo "VAR  : $t"; else echo "YOK  : $t"; fi
+          done
+          echo
+          echo "== forward komutu =="
+          awk '/<command name="forward"/,/<\/command>/' "$OUT/outlook.sdef"
+          } | tee "$OUT/05_sozluk.txt"
+          osacompile -o /tmp/outlook.scpt "$RES/outlook.applescript" && echo "DERLENDI outlook.applescript" | tee -a "$OUT/05_sozluk.txt"
+          osacompile -o /tmp/ilet.scpt "$RES/outlook_ilet.applescript" && echo "DERLENDI outlook_ilet.applescript" | tee -a "$OUT/05_sozluk.txt"
+          echo "--- derlenmis ilet betigi (osadecompile) ---" >> "$OUT/05_sozluk.txt"
+          osadecompile /tmp/ilet.scpt >> "$OUT/05_sozluk.txt"
+
+      - name: 6) Canli Outlook denemesi (Legacy mod, hesapsiz) - bilgi amacli
+        continue-on-error: true
+        run: |
+          set +e
+          L="$OUT/06_canli_outlook.txt"
+          for c in /usr/bin/osascript /bin/bash /bin/sh /usr/libexec/sshd-keygen-wrapper; do
+            for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags,last_modified) VALUES ('kTCCServiceAppleEvents','$c',1,2,3,1,0,'com.microsoft.Outlook',0,$(date +%s));" 2>>"$L"
+            done
+          done
+          defaults write com.microsoft.Outlook IsRunningNewOutlook -bool NO
+          defaults write com.microsoft.Outlook EnableNewOutlook -int 0
+          open -a "Microsoft Outlook"; sleep 40
+          screencapture -x "$OUT/ekran_outlook.png"
+          echo "== durum ==" >> "$L"
+          ( timeout 90 osascript "$RES/outlook.applescript" durum ) >> "$L" 2>&1; echo "cikis=$?" >> "$L"
+          mkdir -p /tmp/is && printf 'deneme@example.com' > /tmp/is/adres.txt && printf 'TopluMail CI denemesi' > /tmp/is/konu.txt
+          printf '<html><body><p>Sayın <b>Deneme</b></p></body></html>' > /tmp/is/govde.html
+          printf '%s' "$GITHUB_WORKSPACE/testdata/fixtures/brosur.pdf" > /tmp/is/ekler.txt
+          printf 'TopluMail' > /tmp/is/kategori.txt; printf '' > /tmp/is/sablon_id.txt
+          echo "== taslak ==" >> "$L"
+          R=$( timeout 90 osascript "$RES/outlook.applescript" taslak /tmp/is 2>&1 ); echo "$R" >> "$L"
+          ID=$(echo "$R" | awk -F'|' '/^OK/{print $2}')
+          if [ -n "$ID" ]; then
+            printf '%s\n' "$ID" > /tmp/ids.txt
+            echo "== bilgiToplu ==" >> "$L"
+            timeout 90 osascript "$RES/outlook.applescript" bilgiToplu /tmp/ids.txt TopluMail /tmp/bilgi.txt >> "$L" 2>&1; cat /tmp/bilgi.txt >> "$L"
+            echo "== icerik ==" >> "$L"
+            timeout 90 osascript "$RES/outlook.applescript" icerik "$ID" /tmp/icerik.html >> "$L" 2>&1; head -c 400 /tmp/icerik.html >> "$L"; echo >> "$L"
+            screencapture -x "$OUT/ekran_taslak.png"
+            echo "== sil ==" >> "$L"
+            timeout 90 osascript "$RES/outlook.applescript" sil "$ID" TopluMail >> "$L" 2>&1
+          fi
+          cat "$L"
+
+      - name: 7) Uygulamanin acilis ekrani (ekran goruntusu)
+        continue-on-error: true
+        run: |
+          set +e
+          osascript -e 'tell application "Microsoft Outlook" to quit' 2>/dev/null
+          open "$APP"; sleep 8
+          screencapture -x "$OUT/ekran_ana_menu.png"
+          pgrep -fl "main.js" | tee "$OUT/07_uygulama_sureci.txt"
+          pkill -f "TopluMail.app/Contents/Resources/main.js"
+          cat > /tmp/onay.js <<'EOF'
+          var a = Application.currentApplication(); a.includeStandardAdditions = true; a.activate();
+          a.displayDialog('!!! DİKKAT !!!\n\n2 kişiye GERÇEKTEN mail gönderilecek. Bu geri alınamaz.\n\nOutlook\'taki taslakların GÜNCEL hali gönderilir (sizin düzeltmeleriniz korunur).\n\nOnaylamak için büyük harflerle  GONDER  yazın  (Ö değil, O):', {withTitle:'TopluMail', defaultAnswer:'', buttons:['Vazgeç','Onayla'], defaultButton:'Onayla', cancelButton:'Vazgeç', givingUpAfter:8});
+          EOF
+          ( osascript -l JavaScript /tmp/onay.js & ); sleep 4
+          screencapture -x "$OUT/ekran_gonder_onayi.png"
+          sleep 6
+
+      - name: Sonuclari yukle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: toplumail-mac-sonuclari
+          path: sonuc

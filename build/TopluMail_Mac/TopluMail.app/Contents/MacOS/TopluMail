@@ -1,0 +1,4 @@
+#!/bin/bash
+# TopluMail baslatici: macOS'te hazir gelen JavaScript for Automation ile calisir.
+RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+exec /usr/bin/osascript -l JavaScript "$RES/main.js" "$RES"

@@ -1,0 +1,2 @@
+﻿2026-09-17 10:00:00  TASLAK      liste_test.xlsx > Grup1 | Test Şablon Konusu  test1@example.com
+2026-09-17 10:05:00  GONDERILDI  liste_test.xlsx > Grup1 | Test Şablon Konusu  test1@example.com
