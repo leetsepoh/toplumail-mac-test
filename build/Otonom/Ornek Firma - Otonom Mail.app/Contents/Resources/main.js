@@ -662,7 +662,7 @@ function ayarlarMenu() {
 // Kontrol raporu (Windows'taki Kontrol.bat): hicbir sey gondermez/olusturmaz
 function kontrolRaporu() {
   var r = [];
-  r.push('PARS MAKINA - OTONOM MAIL  KONTROL RAPORU   ' + TM.zaman());
+  r.push('ORNEK FIRMA - OTONOM MAIL  KONTROL RAPORU   ' + TM.zaman());
   r.push('S\u00FCr\u00FCm: ' + TM.SURUM);
   r.push('Veri klas\u00F6r\u00FC: ' + VERI);
   r.push('');

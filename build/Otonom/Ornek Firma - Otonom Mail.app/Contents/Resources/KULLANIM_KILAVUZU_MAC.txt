@@ -1,6 +1,6 @@
 ﻿#####################################################
 #                                                   #
-#   PARS MAKINA - OTONOM MAIL (Mac)                 #
+#   ORNEK FIRMA - OTONOM MAIL (Mac)                 #
 #   KULLANIM KILAVUZU                               #
 #   Outlook tasarımını bozmadan toplu gönderim      #
 #                                                   #
