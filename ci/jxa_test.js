@@ -60,7 +60,7 @@ function run(argv) {
   var PNG = FIX + '/logo.png';
   O.mesajlar['1'] = { id: '1', sinif: 'gelen', konu: 'Test Şablon Konusu', kat: [], klasor: ['3', 'Gelen Kutusu'],
     govde: '<html><body><p><span>Sayın [</span><span>Name]</span>,</p><p>[Company] / [Title] / 100$ [1]</p>' +
-      '<img src="cid:image001.png@01DC0000.11111111"><img src="https://parsmakina.com/x.png"></body></html>',
+      '<img src="cid:image001.png@01DC0000.11111111"><img src="https://example.com/x.png"></body></html>',
     kaynak: '', ekler: [{ ad: 'image001.png', yol: PNG }, { ad: 'Broşür Ş.pdf', yol: FIX + '/brosur.pdf' }, { ad: 'oledata.mso', yol: FIX + '/brosur.pdf' }] };
   O.mesajlar['2'] = { id: '2', sinif: 'giden', konu: 'Benim taslağım', kat: ['Kişisel'], klasor: ['7', 'Drafts'], govde: 'x', ekler: [], alici: ['a@b.c'] };
   betik = function (dosya, a) {
@@ -155,7 +155,7 @@ function run(argv) {
   dogrula(t0.konu === 'Test Şablon Konusu' && t0.govde.indexOf('From: x') < 0, 'FW/iletme basligi kalmis');
   dogrula(t0.govde.indexOf("<span style='color:windowtext'>Gökçe Işık</span>") >= 0, 'isim: ' + t0.govde);
   dogrula(t0.govde.indexOf("<span style='color:windowtext'>Örnek &amp; &lt;Ortak&gt; Ltd</span> /  / 100$ [1]") >= 0, 'firma/unvan: ' + t0.govde);
-  dogrula(t0.govde.indexOf('cid:FW-image001.png') >= 0 && t0.govde.indexOf('https://parsmakina.com/x.png') >= 0, 'gorsel referansi');
+  dogrula(t0.govde.indexOf('cid:FW-image001.png') >= 0 && t0.govde.indexOf('https://example.com/x.png') >= 0, 'gorsel referansi');
   dogrula(t0.ekler.map(function (e) { return e.ad; }).join(',') === 'image001.png,Broşür Ş.pdf', 'ekler: ' + t0.ekler.map(function (e) { return e.ad; }));
   dogrula(O.gonderilen.length === 0, 'taslak asamasinda gonderim oldu');
   gecti('Mukerrer uyarisi (Windows gunlugu) + ATLA; "ilet" ile 2 taslak; yer tutucu, renk, HTML kacis, CID, ekler, oledata atlandi');

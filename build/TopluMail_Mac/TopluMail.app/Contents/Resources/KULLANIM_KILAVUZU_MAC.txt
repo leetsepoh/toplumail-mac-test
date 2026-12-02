@@ -49,7 +49,7 @@ olan şirket hesabınızı kullanır.
  BÖLÜM 2 - OUTLOOK: "LEGACY OUTLOOK" ŞART
 =====================================================
 
-Şirket postanız kendi sunucunuzda (mail.parsmakina.com),
+Şirket postanız kendi sunucunuzda (mail.example.com),
 yani Outlook'ta IMAP ya da POP hesabı olarak ekli.
 
   * Yeni Outlook for Mac: Microsoft otomasyon (AppleScript)
@@ -199,7 +199,7 @@ Gerçek listeye geçmeden önce:
 
   1. Belgeler > TopluMail içinde test.xlsx oluşturun:
         Email              Name          Company       Title
-        (KENDİ ADRESİNİZ)  Deneme Kişi   Pars Makina   Test
+        (KENDİ ADRESİNİZ)  Deneme Kişi   Örnek Firma   Test
   2. Outlook'ta logolu, ekli, [Name] [Company] [Title]
      içeren şablon maile tıklayın.
   3. TopluMail > Taslak oluştur > test.xlsx
