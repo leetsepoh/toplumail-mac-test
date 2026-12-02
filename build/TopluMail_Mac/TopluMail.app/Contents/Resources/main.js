@@ -129,10 +129,16 @@ function outlookHazir() {
     if (b === "Outlook'u a\u00E7") { try { sh("/usr/bin/open -a 'Microsoft Outlook'"); } catch (e) { } }
     return null;
   }
+  bildir("Outlook kontrol ediliyor\u2026 \u0130zin sorulursa '\u0130zin Ver' deyin.");
   var r = ol(['durum']);
   var p = parca(r);
   if (p[0] === 'OK') return { surum: p[1], secim: parseInt(p[2], 10) };
   if (/-1743/.test(r)) { hataGoster("Outlook'a eri\u015Fim izni yok.", r); return null; }
+  if (/-1712/.test(r) && !yeniOutlookMu()) {
+    mesaj("Outlook zaman\u0131nda cevap vermedi.\n\n\u2022 Ekranda 'TopluMail, Microsoft Outlook'u denetlemek istiyor' penceresi varsa '\u0130zin Ver' deyip tekrar deneyin.\n" +
+      "\u2022 Outlook bir pencere/soru g\u00F6steriyorsa (giri\u015F, g\u00FCncelleme) onu kapat\u0131n.\n\u2022 Outlook'un sa\u011F \u00FCst\u00FCnde 'Legacy Outlook' anahtar\u0131 a\u00E7\u0131k olmal\u0131.", ['Tamam'], 'Tamam', 'caution');
+    return null;
+  }
   mesaj(YENI_OUTLOOK_METNI + '\n\nTeknik ayr\u0131nt\u0131: ' + kisalt(r, 200), ['Tamam'], 'Tamam', 'caution');
   return null;
 }

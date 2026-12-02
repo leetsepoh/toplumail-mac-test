@@ -61,15 +61,20 @@ end temizAd
 -- DURUM: Outlook surumu ve otomasyon destegi
 -- ---------------------------------------------------------------------
 on durum()
-	tell application "Microsoft Outlook"
-		set v to (version as text)
-	end tell
+	-- Ilk seferde macOS "Outlook'u denetleme izni" sorar; kullaniciya 60 sn tanir
+	with timeout of 60 seconds
+		tell application "Microsoft Outlook"
+			set v to (version as text)
+		end tell
+	end timeout
 	set secimSayi to -1
 	try
-		tell application "Microsoft Outlook"
-			set s to selected objects
-			set secimSayi to count of s
-		end tell
+		with timeout of 20 seconds
+			tell application "Microsoft Outlook"
+				set s to selected objects
+				set secimSayi to count of s
+			end tell
+		end timeout
 	on error msg number num
 		return "SINIRLI|" & v & "|" & num & "|" & msg
 	end try

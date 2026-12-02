@@ -3,6 +3,10 @@ name: TopluMail macOS testi
 on:
   push:
   workflow_dispatch:
+    inputs:
+      hizli:
+        description: 'Outlook kurulumunu atla (evet/hayir)'
+        default: 'hayir'
 
 jobs:
   mac:
@@ -49,6 +53,7 @@ jobs:
           spctl --assess --type execute -vv "$APP" 2>&1 | tee -a "$OUT/03_paket.txt" || echo "(imzasiz uygulama: ilk acilista 'Yine de Ac' gerekir - beklenen durum)" | tee -a "$OUT/03_paket.txt"
 
       - name: 4) Microsoft Outlook kuruluyor
+        if: ${{ github.event.inputs.hizli != 'evet' }}
         timeout-minutes: 20
         run: |
           curl -sSL --fail -o /tmp/outlook.pkg "https://go.microsoft.com/fwlink/?linkid=525137"
@@ -57,6 +62,7 @@ jobs:
           defaults read "/Applications/Microsoft Outlook.app/Contents/Info" CFBundleShortVersionString | tee "$OUT/04_outlook_surum.txt"
 
       - name: 5) AppleScript Outlook komut sozluguyle derleniyor
+        if: ${{ github.event.inputs.hizli != 'evet' }}
         run: |
           sdef "/Applications/Microsoft Outlook.app" > "$OUT/outlook.sdef"
           {
@@ -74,6 +80,7 @@ jobs:
           osadecompile /tmp/ilet.scpt >> "$OUT/05_sozluk.txt"
 
       - name: 6) Canli Outlook denemesi (Legacy mod, hesapsiz) - bilgi amacli
+        if: ${{ github.event.inputs.hizli != 'evet' }}
         continue-on-error: true
         timeout-minutes: 10
         run: |
@@ -129,13 +136,27 @@ jobs:
           plutil -replace CFBundleIdentifier -string com.example.onaydemo /tmp/OnayDemo.app/Contents/Info.plist
           plutil -replace CFBundleName -string OnayDemo /tmp/OnayDemo.app/Contents/Info.plist
           cat > /tmp/OnayDemo.app/Contents/Resources/main.js <<'EOF'
+          ObjC.import('Foundation');
+          function kaydet(t) { $(String(t)).writeToFileAtomicallyEncodingError('/tmp/onay.log', true, 4, $()); }
           function run(argv) {
-            var a = Application.currentApplication(); a.includeStandardAdditions = true; a.activate();
-            a.displayDialog('!!! DİKKAT !!!\n\n2 kişiye GERÇEKTEN mail gönderilecek. Bu geri alınamaz.\n\nOutlook\'taki taslakların GÜNCEL hali gönderilir (sizin düzeltmeleriniz korunur).\n\nOnaylamak için büyük harflerle  GONDER  yazın  (Ö değil, O):', {withTitle:'TopluMail', defaultAnswer:'', buttons:['Vazgeç','Onayla'], defaultButton:'Onayla', cancelButton:'Vazgeç', withIcon:'caution', givingUpAfter:15});
+            var a = Application.currentApplication(); a.includeStandardAdditions = true;
+            var metin = '!!! DİKKAT !!!\n\n2 kişiye GERÇEKTEN mail gönderilecek. Bu geri alınamaz.\n\nOutlook\'taki taslakların GÜNCEL hali gönderilir (sizin düzeltmeleriniz korunur).\n\nOnaylamak için büyük harflerle  GONDER  yazın  (Ö değil, O):';
+            var log = 'basladi\n';
+            try { a.activate(); } catch (e) { log += 'activate: ' + e.message + '\n'; }
+            try {
+              var r = a.displayDialog(metin, {withTitle:'TopluMail', defaultAnswer:'', buttons:['Vazgeç','Onayla'], defaultButton:'Onayla', cancelButton:'Vazgeç', givingUpAfter:12});
+              log += 'sonuc: ' + JSON.stringify(r) + '\n';
+            } catch (e) { log += 'HATA: ' + e.errorNumber + ' ' + e.message + '\n'; }
+            try {
+              var r2 = a.displayDialog('Ikonlu uyari testi', {withTitle:'TopluMail', buttons:['Tamam'], defaultButton:'Tamam', withIcon:'caution', givingUpAfter:3});
+              log += 'ikon: ' + JSON.stringify(r2) + '\n';
+            } catch (e) { log += 'IKON HATA: ' + e.errorNumber + ' ' + e.message + '\n'; }
+            kaydet(log);
           }
           EOF
           open /tmp/OnayDemo.app 2>&1 | tee -a "$OUT/07_uygulama_sureci.txt"; sleep 8; pgrep -fl OnayDemo >> "$OUT/07_uygulama_sureci.txt"
           screencapture -x "$OUT/ekran_3_gonder_onayi.png"
+          sleep 12; cat /tmp/onay.log | tee -a "$OUT/07_uygulama_sureci.txt"
           pkill -f "OnayDemo.app"
 
       - name: Sonuclari yukle
