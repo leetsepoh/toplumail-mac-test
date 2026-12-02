@@ -109,23 +109,31 @@ jobs:
           fi
           cat "$L"
 
-      - name: 7) Uygulamanin acilis ekrani (ekran goruntusu)
+      - name: 7) Gercek uygulama penceresi (Finder'dan acilir gibi) + ekran goruntusu
         continue-on-error: true
         timeout-minutes: 5
         run: |
           set +e
-          osascript -e 'tell application "Microsoft Outlook" to quit' 2>/dev/null
-          open --env TOPLUMAIL_VERI="$RUNNER_TEMP/TopluMailVeri2" "$APP"; sleep 8
-          screencapture -x "$OUT/ekran_ana_menu.png"
+          osascript -e 'tell application "Microsoft Outlook" to quit' 2>/dev/null; sleep 3
+          open --env TOPLUMAIL_VERI="$RUNNER_TEMP/TopluMailVeri2" "$APP"; sleep 10
+          screencapture -x "$OUT/ekran_1_hosgeldiniz.png"
           pgrep -fl "main.js" | tee "$OUT/07_uygulama_sureci.txt"
-          pkill -f "TopluMail.app/Contents/Resources/main.js"
-          cat > /tmp/onay.js <<'EOF'
-          var a = Application.currentApplication(); a.includeStandardAdditions = true; a.activate();
-          a.displayDialog('!!! DİKKAT !!!\n\n2 kişiye GERÇEKTEN mail gönderilecek. Bu geri alınamaz.\n\nOutlook\'taki taslakların GÜNCEL hali gönderilir (sizin düzeltmeleriniz korunur).\n\nOnaylamak için büyük harflerle  GONDER  yazın  (Ö değil, O):', {withTitle:'TopluMail', defaultAnswer:'', buttons:['Vazgeç','Onayla'], defaultButton:'Onayla', cancelButton:'Vazgeç', givingUpAfter:8});
+          ls -la "$RUNNER_TEMP/TopluMailVeri2" | tee -a "$OUT/07_uygulama_sureci.txt"
+          pkill -f "TopluMail.app/Contents/Resources/main.js"; sleep 2
+          open --env TOPLUMAIL_VERI="$RUNNER_TEMP/TopluMailVeri2" "$APP"; sleep 10
+          screencapture -x "$OUT/ekran_2_ana_menu.png"
+          pkill -f "TopluMail.app/Contents/Resources/main.js"; sleep 2
+          # GONDER onay penceresi: ayni uygulama paketi yapisiyla, uygulamanin kendi metniyle
+          cp -R "$APP" /tmp/OnayDemo.app
+          cat > /tmp/OnayDemo.app/Contents/Resources/main.js <<'EOF'
+          function run(argv) {
+            var a = Application.currentApplication(); a.includeStandardAdditions = true; a.activate();
+            a.displayDialog('!!! DİKKAT !!!\n\n2 kişiye GERÇEKTEN mail gönderilecek. Bu geri alınamaz.\n\nOutlook\'taki taslakların GÜNCEL hali gönderilir (sizin düzeltmeleriniz korunur).\n\nOnaylamak için büyük harflerle  GONDER  yazın  (Ö değil, O):', {withTitle:'TopluMail', defaultAnswer:'', buttons:['Vazgeç','Onayla'], defaultButton:'Onayla', cancelButton:'Vazgeç', withIcon:'caution', givingUpAfter:15});
+          }
           EOF
-          ( osascript -l JavaScript /tmp/onay.js & ); sleep 4
-          screencapture -x "$OUT/ekran_gonder_onayi.png"
-          sleep 6
+          open /tmp/OnayDemo.app; sleep 8
+          screencapture -x "$OUT/ekran_3_gonder_onayi.png"
+          pkill -f "OnayDemo.app"
 
       - name: Sonuclari yukle
         if: always()

@@ -236,17 +236,7 @@ function run(argv) {
   dogrula(AYAR.Bekleme === 5 && AYAR.MukerrerKontrol === true, 'ayarlar');
   gecti('Ayarlar dosyaya yazilip geri okundu');
 
-  // ---------- 12) GERCEK macOS diyaloglari (kendiliginden kapanir) ----------
-  var diyalogNotu;
-  try {
-    one();
-    var r1 = app.displayDialog('TopluMail test (1 sn)', { withTitle: BASLIK, buttons: ['Vazgeç', 'Tamam'], defaultButton: 'Tamam', withIcon: 'caution', givingUpAfter: 1 });
-    var r2 = app.displayDialog('Onaylamak için GONDER yazın', { withTitle: BASLIK, defaultAnswer: '', buttons: ['Vazgeç', 'Onayla'], defaultButton: 'Onayla', cancelButton: 'Vazgeç', givingUpAfter: 1 });
-    diyalogNotu = 'gaveUp=' + r1.gaveUp + '/' + r2.gaveUp;
-    gecti('Gercek macOS diyaloglari (ikonlu, yazi alanli) hatasiz acildi: ' + diyalogNotu);
-  } catch (e) {
-    SONUCLAR.push('UYARI  Gercek diyalog acilamadi (CI ekrani olmayabilir): ' + e.message);
-  }
+  // (Gercek pencereler 7. adimda uygulama Finder gibi acilarak test edilir.)
 
   return SONUCLAR.join('\n') + '\n\nGORULEN DIYALOG SAYISI: ' + gorulen.length + '\nTUM JXA TESTLERI GECTI';
 }
