@@ -75,7 +75,8 @@ function metinSor(metin, varsayilanMetin, butonlar) {
 }
 function listedenSec(ogeler, metin, okAdi) {
   one();
-  var r = app.chooseFromList(ogeler, { withTitle: BASLIK, withPrompt: metin, okButtonName: okAdi || 'Se\u00E7', cancelButtonName: 'Vazge\u00E7' });
+  // Ilk satir hazir secili gelir: dogrudan 'Devam/Sec' basilabilir
+  var r = app.chooseFromList(ogeler, { withTitle: BASLIK, withPrompt: metin, okButtonName: okAdi || 'Se\u00E7', cancelButtonName: 'Vazge\u00E7', defaultItems: ogeler.length ? [ogeler[0]] : [] });
   return (r === false || !r || r.length === 0) ? null : r[0];
 }
 function bildir(metin) { try { app.displayNotification(metin, { withTitle: BASLIK }); } catch (e) { } }

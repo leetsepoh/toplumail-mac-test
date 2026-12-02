@@ -88,24 +88,25 @@ jobs:
           defaults write com.microsoft.Outlook EnableNewOutlook -int 0
           open -a "Microsoft Outlook"; sleep 40
           screencapture -x "$OUT/ekran_outlook.png"
-          echo "== durum ==" >> "$L"
-          ( timeout 90 osascript "$RES/outlook.applescript" durum ) >> "$L" 2>&1; echo "cikis=$?" >> "$L"
+          echo "IsRunningNewOutlook=$(defaults read com.microsoft.Outlook IsRunningNewOutlook 2>&1)" >> "$L"
+          echo "== durum (uygulamanin Outlook kontrolu) ==" >> "$L"
+          ( perl -e "alarm 90; exec @ARGV" osascript "$RES/outlook.applescript" durum ) >> "$L" 2>&1; echo "cikis=$?" >> "$L"
           mkdir -p /tmp/is && printf 'deneme@example.com' > /tmp/is/adres.txt && printf 'TopluMail CI denemesi' > /tmp/is/konu.txt
           printf '<html><body><p>Sayın <b>Deneme</b></p></body></html>' > /tmp/is/govde.html
           printf '%s' "$GITHUB_WORKSPACE/testdata/fixtures/brosur.pdf" > /tmp/is/ekler.txt
           printf 'TopluMail' > /tmp/is/kategori.txt; printf '' > /tmp/is/sablon_id.txt
           echo "== taslak ==" >> "$L"
-          R=$( timeout 90 osascript "$RES/outlook.applescript" taslak /tmp/is 2>&1 ); echo "$R" >> "$L"
+          R=$( perl -e "alarm 90; exec @ARGV" osascript "$RES/outlook.applescript" taslak /tmp/is 2>&1 ); echo "$R" >> "$L"
           ID=$(echo "$R" | awk -F'|' '/^OK/{print $2}')
           if [ -n "$ID" ]; then
             printf '%s\n' "$ID" > /tmp/ids.txt
             echo "== bilgiToplu ==" >> "$L"
-            timeout 90 osascript "$RES/outlook.applescript" bilgiToplu /tmp/ids.txt TopluMail /tmp/bilgi.txt >> "$L" 2>&1; cat /tmp/bilgi.txt >> "$L"
+            perl -e "alarm 90; exec @ARGV" osascript "$RES/outlook.applescript" bilgiToplu /tmp/ids.txt TopluMail /tmp/bilgi.txt >> "$L" 2>&1; cat /tmp/bilgi.txt >> "$L"
             echo "== icerik ==" >> "$L"
-            timeout 90 osascript "$RES/outlook.applescript" icerik "$ID" /tmp/icerik.html >> "$L" 2>&1; head -c 400 /tmp/icerik.html >> "$L"; echo >> "$L"
+            perl -e "alarm 90; exec @ARGV" osascript "$RES/outlook.applescript" icerik "$ID" /tmp/icerik.html >> "$L" 2>&1; head -c 400 /tmp/icerik.html >> "$L"; echo >> "$L"
             screencapture -x "$OUT/ekran_taslak.png"
             echo "== sil ==" >> "$L"
-            timeout 90 osascript "$RES/outlook.applescript" sil "$ID" TopluMail >> "$L" 2>&1
+            perl -e "alarm 90; exec @ARGV" osascript "$RES/outlook.applescript" sil "$ID" TopluMail >> "$L" 2>&1
           fi
           cat "$L"
 
@@ -125,13 +126,15 @@ jobs:
           pkill -f "TopluMail.app/Contents/Resources/main.js"; sleep 2
           # GONDER onay penceresi: ayni uygulama paketi yapisiyla, uygulamanin kendi metniyle
           cp -R "$APP" /tmp/OnayDemo.app
+          plutil -replace CFBundleIdentifier -string com.example.onaydemo /tmp/OnayDemo.app/Contents/Info.plist
+          plutil -replace CFBundleName -string OnayDemo /tmp/OnayDemo.app/Contents/Info.plist
           cat > /tmp/OnayDemo.app/Contents/Resources/main.js <<'EOF'
           function run(argv) {
             var a = Application.currentApplication(); a.includeStandardAdditions = true; a.activate();
             a.displayDialog('!!! DİKKAT !!!\n\n2 kişiye GERÇEKTEN mail gönderilecek. Bu geri alınamaz.\n\nOutlook\'taki taslakların GÜNCEL hali gönderilir (sizin düzeltmeleriniz korunur).\n\nOnaylamak için büyük harflerle  GONDER  yazın  (Ö değil, O):', {withTitle:'TopluMail', defaultAnswer:'', buttons:['Vazgeç','Onayla'], defaultButton:'Onayla', cancelButton:'Vazgeç', withIcon:'caution', givingUpAfter:15});
           }
           EOF
-          open /tmp/OnayDemo.app; sleep 8
+          open /tmp/OnayDemo.app 2>&1 | tee -a "$OUT/07_uygulama_sureci.txt"; sleep 8; pgrep -fl OnayDemo >> "$OUT/07_uygulama_sureci.txt"
           screencapture -x "$OUT/ekran_3_gonder_onayi.png"
           pkill -f "OnayDemo.app"
 
