@@ -140,7 +140,9 @@ function outlookHazir() {
 // Veri klasoru, ayarlar, taslak kayitlari
 // ---------------------------------------------------------------------
 function veriHazirla() {
-  VERI = ev() + '/Documents/TopluMail';
+  // Normalde Belgeler > TopluMail. (TOPLUMAIL_VERI yalnizca otomatik testlerde kullanilir.)
+  var ozel = ObjC.unwrap($.NSProcessInfo.processInfo.environment.objectForKey('TOPLUMAIL_VERI'));
+  VERI = ozel ? String(ozel) : ev() + '/Documents/TopluMail';
   CALISMA = VERI + '/.calisma';
   LOG = VERI + '/gonderim_log.txt';
   KAYIT = VERI + '/.taslak_kayitlari.json';

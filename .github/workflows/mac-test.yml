@@ -26,8 +26,17 @@ jobs:
           osacompile -l JavaScript -o /tmp/t.scpt ci/jxa_test.js && echo "DERLENDI jxa_test.js" | tee -a "$OUT/01_jxa_derleme.txt"
 
       - name: 2) Uctan uca testler (gercek macOS kopru, dosya, Excel, gunluk)
+        timeout-minutes: 8
         run: |
-          osascript -l JavaScript ci/jxa_test.js "$RES" "$GITHUB_WORKSPACE/testdata/fixtures" 2>&1 | tee "$OUT/02_jxa_testleri.txt"
+          export TOPLUMAIL_VERI="$RUNNER_TEMP/TopluMailVeri"
+          rm -f /tmp/rc
+          ( osascript -l JavaScript ci/jxa_test.js "$RES" "$GITHUB_WORKSPACE/testdata/fixtures" > "$OUT/02_jxa_testleri.txt" 2>&1; echo $? > /tmp/rc ) &
+          for i in $(seq 1 60); do [ -f /tmp/rc ] && break; sleep 3; done
+          if [ ! -f /tmp/rc ]; then
+            echo "!! 3 dakikada bitmedi - ekran goruntusu aliniyor"; screencapture -x "$OUT/ekran_takilma.png"; pkill -f jxa_test.js
+            cat "$OUT/02_jxa_testleri.txt"; exit 1
+          fi
+          cat "$OUT/02_jxa_testleri.txt"
           grep -q "TUM JXA TESTLERI GECTI" "$OUT/02_jxa_testleri.txt"
 
       - name: 3) Uygulama paketi kontrolu
@@ -40,6 +49,7 @@ jobs:
           spctl --assess --type execute -vv "$APP" 2>&1 | tee -a "$OUT/03_paket.txt" || echo "(imzasiz uygulama: ilk acilista 'Yine de Ac' gerekir - beklenen durum)" | tee -a "$OUT/03_paket.txt"
 
       - name: 4) Microsoft Outlook kuruluyor
+        timeout-minutes: 20
         run: |
           curl -sSL --fail -o /tmp/outlook.pkg "https://go.microsoft.com/fwlink/?linkid=525137"
           ls -la /tmp/outlook.pkg
@@ -65,6 +75,7 @@ jobs:
 
       - name: 6) Canli Outlook denemesi (Legacy mod, hesapsiz) - bilgi amacli
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           set +e
           L="$OUT/06_canli_outlook.txt"
@@ -100,10 +111,11 @@ jobs:
 
       - name: 7) Uygulamanin acilis ekrani (ekran goruntusu)
         continue-on-error: true
+        timeout-minutes: 5
         run: |
           set +e
           osascript -e 'tell application "Microsoft Outlook" to quit' 2>/dev/null
-          open "$APP"; sleep 8
+          open --env TOPLUMAIL_VERI="$RUNNER_TEMP/TopluMailVeri2" "$APP"; sleep 8
           screencapture -x "$OUT/ekran_ana_menu.png"
           pgrep -fl "main.js" | tee "$OUT/07_uygulama_sureci.txt"
           pkill -f "TopluMail.app/Contents/Resources/main.js"

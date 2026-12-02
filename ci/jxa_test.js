@@ -8,7 +8,7 @@
 ObjC.import('Foundation');
 
 var SONUCLAR = [];
-function gecti(ad) { SONUCLAR.push('GECTI  ' + ad); }
+function gecti(ad) { SONUCLAR.push('GECTI  ' + ad); console.log('GECTI  ' + ad); }
 function dogrula(kosul, mesajMetni) { if (!kosul) throw new Error('DOGRULAMA HATASI: ' + mesajMetni); }
 
 function run(argv) {
@@ -23,8 +23,10 @@ function run(argv) {
   gecti('main.js + core.js gercek JavaScriptCore ile yuklendi (' + TM.SURUM + ')');
 
   // ---------- Temiz baslangic ----------
-  var HOME = ev();
-  sh('/bin/rm -rf ' + q(HOME + '/Documents/TopluMail') + ' ' + q(HOME + '/Downloads/.TopluMail_gecici'));
+  var hedefVeri = ObjC.unwrap($.NSProcessInfo.processInfo.environment.objectForKey('TOPLUMAIL_VERI'));
+  dogrula(hedefVeri, 'TOPLUMAIL_VERI tanimli degil');
+  sh('/bin/rm -rf ' + q(hedefVeri));
+  console.log('Veri klasoru: ' + hedefVeri);
 
   // ---------- 1) Ilk calisma: Veriler kopyalanir, yazilabilir ----------
   var ilk = veriHazirla();
